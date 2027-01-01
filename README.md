@@ -77,7 +77,22 @@ Both schedules used the same first batch and forecast. By step 50, repeating 128
 
 The squared distance splits into a length term and a direction term by the cosine rule. Direction accounted for 40.13% and 71.07% respectively at step 50. Step one has negligible total error, so shares are undefined. Lines connect recorded checkpoints. Shares describe parameter error, not percentages of missed flips.
 
-After training A, run `python dynamics.py` for the reconstructed comparison. It writes dynamics_rerun.csv (pre-update gradient metrics and post-update displacement and validation metrics on the last 3,600 B examples) and oracle_rerun.csv. The latter is a proposed follow-up. It separately substitutes the true length, direction or both and counts fixed and newly introduced errors. These substitutions require future information. Positive net means fewer mistakes.
+After training A, run `python dynamics.py` for the reconstructed comparison. It writes dynamics_rerun.csv (pre-update gradient metrics and post-update displacement and validation metrics on the last 3,600 B examples) and oracle_rerun.csv. The latter includes regional breakdowns beyond the pooled results below. It separately substitutes the true length, direction or both and counts fixed and newly introduced errors. These substitutions require future information. Positive net means fewer mistakes.
+
+## Which correction helps predict flips?
+
+[32 recorded notebook rows](results/oracle_45.csv) across 4,961 initially correct examples. Each oracle uses information available only after training. The comparison keeps initial margin gradients fixed.
+
+| Step 50 | Repeated AP | Repeated errors | Fresh AP | Fresh errors |
+|---|---:|---:|---:|---:|
+| Original | 0.9267 | 176 | 0.6808 | 277 |
+| True length only | 0.9385 | 101 | 0.7091 | 195 |
+| True direction only | 0.9819 | 138 | 0.9668 | 183 |
+| Both | 0.9882 | 36 | 0.9906 | 33 |
+
+Correcting direction gave the larger AP gain in both schedules. For fresh batches, that correction still used a displacement about 46% too long. It caught all 270 flips but raised 183 false alarms. With both corrections there were 25 false alarms and 8 misses. Of the original 45 misses, 43 were fixed and 2 remained. Six new misses bring the total to 8. Overall, 259 fixes minus 15 new errors reduced mistakes by 244.
+
+These are single-seed diagnostics. A next test is to average gradients from independent B samples at the initial weights and evaluate on the same future training trajectory, reporting the additional data cost.
 
 ## Next experiments
 
