@@ -67,6 +67,18 @@ The one-step displacement check passed. With only the final affine layer trainab
 
 At 0.01 the separate pilot reduced B loss from 2.0077 to 1.0495 and forgot 4.67% of initially correct A examples after 50 steps. The original run forgot 5.44%. The sweep followed the exploratory run and used different samples and initialization.
 
+## Repeated vs fresh batches
+
+[Recorded checkpoints](results/dynamics_45.csv) · [Code](dynamics.py) · 45°, seed 42, learning rate 0.01
+
+![Displacement error and direction share at measured checkpoints](results/dynamics_45.png)
+
+Both schedules used the same first batch and forecast. By step 50, repeating 128 examples produced 309 flips versus 270 using 6,400 distinct examples. The fresh run matched the earlier margins at all four checkpoints within tolerance. The angle between predicted and actual displacement was 15.18° for repeated and 34.93° for fresh. These differ from the angles between individual gradients.
+
+The squared distance splits into a length term and a direction term by the cosine rule. Direction accounted for 40.13% and 71.07% respectively at step 50. Step one has negligible total error, so shares are undefined. Lines connect recorded checkpoints. Shares describe parameter error, not percentages of missed flips.
+
+After training A, run `python dynamics.py` for the reconstructed comparison. It writes dynamics_rerun.csv (pre-update gradient metrics and post-update displacement and validation metrics on the last 3,600 B examples) and oracle_rerun.csv. The latter is a proposed follow-up. It separately substitutes the true length, direction or both and counts fixed and newly introduced errors. These substitutions require future information. Positive net means fewer mistakes.
+
 ## Next experiments
 
 Repeat all three angles with five paired seeds and compare repeated versus fresh batches. Track B loss improvement alongside forgetting, including false alarms and errors introduced by the oracle correction.
@@ -75,3 +87,4 @@ Repeat all three angles with five paired seeds and compare repeated versus fresh
 
 - [Jin and Ren (2024), What Will My Model Forget?](https://proceedings.mlr.press/v235/jin24d.html)
 - [Aljundi et al. (2019), Online Continual Learning with Maximally Interfered Retrieval](https://arxiv.org/abs/1908.04742)
+
