@@ -94,7 +94,11 @@ Correcting direction gave the larger AP gain in both schedules. For fresh batche
 
 These are single-seed diagnostics. A next test is to average gradients from independent B samples at the initial weights and evaluate on the same future training trajectory, reporting the additional data cost.
 
+![Fresh batch oracle comparison](results/oracle_comparison.png)
+
 ## Next experiments
+
+Run `python probe.py` after training A to test gradient averaging. The first step stays exact. For later steps, average the initial gradient with K−1 independent batches evaluated at the same starting weights. K=1 reproduces the original forecast. K=16 costs 1,920 additional labels. The script writes probe_rerun.csv. Results pending.
 
 Repeat all three angles with five paired seeds and compare repeated versus fresh batches. Track B loss improvement alongside forgetting, including false alarms and errors introduced by the oracle correction.
 
